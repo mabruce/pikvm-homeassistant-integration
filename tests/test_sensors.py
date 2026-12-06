@@ -21,10 +21,6 @@ from custom_components.pikvm.sensor import (
     MSD_STORAGE_SENSOR_DESCRIPTION,
     SENSOR_DESCRIPTIONS,
     PiKVMSensor,
-    _get_atx_enabled,
-    _get_atx_enabled_available,
-    _get_atx_power_led,
-    _get_atx_power_led_available,
     _get_cpu_temp,
     _get_cpu_utilization,
     _get_fan_attributes,
@@ -80,8 +76,8 @@ def mock_coordinator():
 
 
 def test_sensor_descriptions_count():
-    """Test that SENSOR_DESCRIPTIONS contains all sensor descriptions (5 numeric + 2 ATX)."""
-    assert len(SENSOR_DESCRIPTIONS) == 7
+    """Test that SENSOR_DESCRIPTIONS contains all sensor descriptions (5 numeric)."""
+    assert len(SENSOR_DESCRIPTIONS) == 5
     keys = [desc.key for desc in SENSOR_DESCRIPTIONS]
     assert keys == [
         "cpu_temp",
@@ -89,8 +85,6 @@ def test_sensor_descriptions_count():
         "memory_utilization",
         "fan_speed",
         "msd_storage",
-        "atx_enabled",
-        "atx_power_led",
     ]
 
 
@@ -573,141 +567,4 @@ def test_sensor_entity_icon_is_none(mock_coordinator) -> None:
     for desc in SENSOR_DESCRIPTIONS:
         sensor = PiKVMSensor(mock_coordinator, "test_uid", desc)
         assert sensor.icon is None
-
-
-def _create_atx_coordinator(atx_data: dict | None = None) -> MagicMock:
-    """Create a mock coordinator with ATX data."""
-    coordinator = MagicMock()
-    coordinator.url = "https://pikvm.local"
-    coordinator.last_update_success = True
-    coordinator.data = {
-        "hw": {
-            "health": {
-                "temp": {"cpu": 45.5},
-            },
-        },
-    }
-    if atx_data is not None:
-        coordinator.data["atx"] = atx_data
-    return coordinator
-
-
-def test_atx_enabled_sensor_description():
-    """Test ATX enabled sensor description is properly defined."""
-    from custom_components.pikvm.sensor import ATX_ENABLED_SENSOR_DESCRIPTION
-
-    assert ATX_ENABLED_SENSOR_DESCRIPTION.key == "atx_enabled"
-    assert ATX_ENABLED_SENSOR_DESCRIPTION.translation_key == "atx_enabled"
-    assert ATX_ENABLED_SENSOR_DESCRIPTION.entity_category == EntityCategory.DIAGNOSTIC
-
-
-def test_atx_power_led_sensor_description():
-    """Test ATX power LED sensor description is properly defined."""
-    from custom_components.pikvm.sensor import ATX_POWER_LED_SENSOR_DESCRIPTION
-
-    assert ATX_POWER_LED_SENSOR_DESCRIPTION.key == "atx_power_led"
-    assert ATX_POWER_LED_SENSOR_DESCRIPTION.translation_key == "atx_power_led"
-    assert ATX_POWER_LED_SENSOR_DESCRIPTION.entity_category == EntityCategory.DIAGNOSTIC
-
-
-@pytest.mark.parametrize(
-    ("atx_data", "expected_enabled"),
-    [
-        ({"enabled": True}, True),
-        ({"enabled": False}, False),
-        ({}, None),
-        (None, None),
-    ],
-)
-def test_get_atx_enabled(atx_data, expected_enabled):
-    """Test _get_atx_enabled value function."""
-    coordinator = _create_atx_coordinator(atx_data)
-    result = _get_atx_enabled(coordinator.data)
-    assert result == expected_enabled
-
-
-@pytest.mark.parametrize(
-    ("atx_data", "expected_available"),
-    [
-        ({"enabled": True}, True),
-        ({}, True),
-        (None, False),
-    ],
-)
-def test_get_atx_enabled_available(atx_data, expected_available):
-    """Test _get_atx_enabled_available function."""
-    coordinator = _create_atx_coordinator(atx_data)
-    result = _get_atx_enabled_available(coordinator.data)
-    assert result == expected_available
-
-
-@pytest.mark.parametrize(
-    ("atx_data", "expected_power_led"),
-    [
-        ({"leds": {"power": True}}, True),
-        ({"leds": {"power": False}}, False),
-        ({"leds": {}}, None),
-        ({}, None),
-        (None, None),
-    ],
-)
-def test_get_atx_power_led(atx_data, expected_power_led):
-    """Test _get_atx_power_led value function."""
-    coordinator = _create_atx_coordinator(atx_data)
-    result = _get_atx_power_led(coordinator.data)
-    assert result == expected_power_led
-
-
-@pytest.mark.parametrize(
-    ("atx_data", "expected_available"),
-    [
-        ({"leds": {"power": True}}, True),
-        ({"leds": {}}, True),
-        ({}, False),
-        (None, False),
-    ],
-)
-def test_get_atx_power_led_available(atx_data, expected_available):
-    """Test _get_atx_power_led_available function."""
-    coordinator = _create_atx_coordinator(atx_data)
-    result = _get_atx_power_led_available(coordinator.data)
-    assert result == expected_available
-
-
-def test_atx_enabled_sensor_entity(mock_coordinator):
-    """Test ATX enabled sensor entity creation and state."""
-    from custom_components.pikvm.sensor import ATX_ENABLED_SENSOR_DESCRIPTION
-
-    atx_data = {"enabled": True}
-    coordinator = _create_atx_coordinator(atx_data)
-    sensor = PiKVMSensor(coordinator, "test_uid", ATX_ENABLED_SENSOR_DESCRIPTION)
-    assert sensor.unique_id == "test_uid_atx_enabled"
-    assert sensor.native_value is True
-
-
-def test_atx_power_led_sensor_entity(mock_coordinator):
-    """Test ATX power LED sensor entity creation and state."""
-    from custom_components.pikvm.sensor import ATX_POWER_LED_SENSOR_DESCRIPTION
-
-    atx_data = {"leds": {"power": True}}
-    coordinator = _create_atx_coordinator(atx_data)
-    sensor = PiKVMSensor(coordinator, "test_uid", ATX_POWER_LED_SENSOR_DESCRIPTION)
-    assert sensor.unique_id == "test_uid_atx_power_led"
-    assert sensor.native_value is True
-
-
-def test_atx_sensors_unavailable_without_data():
-    """Test ATX sensors are unavailable when ATX data is missing."""
-    coordinator = _create_atx_coordinator(None)
-
-    from custom_components.pikvm.sensor import ATX_ENABLED_SENSOR_DESCRIPTION, ATX_POWER_LED_SENSOR_DESCRIPTION
-
-    enabled_sensor = PiKVMSensor(coordinator, "test_uid", ATX_ENABLED_SENSOR_DESCRIPTION)
-    led_sensor = PiKVMSensor(coordinator, "test_uid", ATX_POWER_LED_SENSOR_DESCRIPTION)
-
-    assert enabled_sensor.available is False
-    assert led_sensor.available is False
-
-
-
 

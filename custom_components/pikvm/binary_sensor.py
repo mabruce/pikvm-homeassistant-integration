@@ -47,6 +47,32 @@ def _get_throttling_attributes(data: Any) -> dict[str, Any]:
     return dict(throttling) if isinstance(throttling, Mapping) else {}
 
 
+def _is_atx_enabled(data: Any) -> bool | None:
+    """Return True if PiKVM ATX is enabled."""
+    atx = get_nested_value(data, ["atx"])
+    if not isinstance(atx, Mapping):
+        return None
+    return atx.get("enabled")
+
+
+def _is_atx_enabled_available(data: Any) -> bool:
+    """Return True if ATX data is available."""
+    return isinstance(get_nested_value(data, ["atx"]), Mapping)
+
+
+def _is_atx_power_led(data: Any) -> bool | None:
+    """Return True if PiKVM ATX power LED is on."""
+    leds = get_nested_value(data, ["atx", "leds"])
+    if not isinstance(leds, Mapping):
+        return None
+    return leds.get("power")
+
+
+def _is_atx_power_led_available(data: Any) -> bool:
+    """Return True if ATX LEDs data is available."""
+    return isinstance(get_nested_value(data, ["atx", "leds"]), Mapping)
+
+
 def _is_throttling_available(data: Any) -> bool:
     """Return True if throttling telemetry is available."""
     return isinstance(get_nested_value(data, ["hw", "health"]), Mapping)
@@ -94,7 +120,25 @@ def _make_extra_description(extra_name: str) -> PiKVMBinarySensorEntityDescripti
     )
 
 
+ATX_ENABLED_SENSOR_DESCRIPTION = PiKVMBinarySensorEntityDescription(
+    key="atx_enabled",
+    translation_key="atx_enabled",
+    entity_category=EntityCategory.DIAGNOSTIC,
+    is_on_fn=_is_atx_enabled,
+    available_fn=_is_atx_enabled_available,
+)
+
+ATX_POWER_LED_SENSOR_DESCRIPTION = PiKVMBinarySensorEntityDescription(
+    key="atx_power_led",
+    translation_key="atx_power_led",
+    entity_category=EntityCategory.DIAGNOSTIC,
+    is_on_fn=_is_atx_power_led,
+    available_fn=_is_atx_power_led_available,
+)
+
 BINARY_SENSOR_DESCRIPTIONS: tuple[PiKVMBinarySensorEntityDescription, ...] = (
+    ATX_ENABLED_SENSOR_DESCRIPTION,
+    ATX_POWER_LED_SENSOR_DESCRIPTION,
     PiKVMBinarySensorEntityDescription(
         key="throttling",
         translation_key="throttling",

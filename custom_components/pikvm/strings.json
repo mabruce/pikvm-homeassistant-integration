@@ -91,29 +91,6 @@
     }
   },
   "entity": {
-    "sensor": {
-      "cpu_temp": {
-        "name": "CPU temperature"
-      },
-      "cpu_utilization": {
-        "name": "CPU utilization"
-      },
-      "memory_utilization": {
-        "name": "Memory utilization"
-      },
-      "fan_speed": {
-        "name": "Fan speed"
-      },
-      "msd_storage": {
-        "name": "MSD storage"
-      },
-      "atx_enabled": {
-        "name": "ATX enabled"
-      },
-      "atx_power_led": {
-        "name": "ATX power LED"
-      }
-    },
     "button": {
       "atx_press_power": {
         "name": "Press power button"
@@ -135,6 +112,12 @@
       "msd_drive": {
         "name": "MSD drive"
       },
+      "atx_enabled": {
+        "name": "ATX enabled"
+      },
+      "atx_power_led": {
+        "name": "ATX power LED"
+      },
       "extra_vnc": {
         "name": "VNC service"
       },
@@ -149,6 +132,23 @@
       },
       "extra_webterm": {
         "name": "Web terminal service"
+      }
+    },
+    "sensor": {
+      "cpu_temp": {
+        "name": "CPU temperature"
+      },
+      "cpu_utilization": {
+        "name": "CPU utilization"
+      },
+      "memory_utilization": {
+        "name": "Memory utilization"
+      },
+      "fan_speed": {
+        "name": "Fan speed"
+      },
+      "msd_storage": {
+        "name": "MSD storage"
       }
     }
   },

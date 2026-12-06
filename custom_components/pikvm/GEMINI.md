@@ -40,7 +40,7 @@ This document specifies the internal contracts, dependency graph, and invariants
 - Issues MUST be deleted via `async_delete_issue` as soon as the condition clears.
 
 ### 5. Sensor vs Binary Sensor Separation
-- Any boolean/status telemetry MUST reside in `binary_sensor.py` (`throttling`, `msd_enabled`, `msd_drive`, `extra_<service>`).
+- Any boolean/status telemetry MUST reside in `binary_sensor.py` (`atx_enabled`, `atx_power_led`, `throttling`, `msd_enabled`, `msd_drive`, `extra_<service>`).
 - Continuous numeric telemetry MUST reside in `sensor.py` (`cpu_temp`, `cpu_utilization`, `memory_utilization`, `fan_speed`, `msd_storage`).
 - All numeric sensors must declare `state_class=SensorStateClass.MEASUREMENT` and `native_unit_of_measurement` to participate in Long-Term Statistics.
 

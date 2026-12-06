@@ -12,11 +12,17 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.pikvm.binary_sensor import (
+    ATX_ENABLED_SENSOR_DESCRIPTION,
+    ATX_POWER_LED_SENSOR_DESCRIPTION,
     BINARY_SENSOR_DESCRIPTIONS,
     PiKVMBinarySensor,
     PiKVMBinarySensorEntityDescription,
     _get_msd_drive_attributes,
     _get_throttling_attributes,
+    _is_atx_enabled,
+    _is_atx_enabled_available,
+    _is_atx_power_led,
+    _is_atx_power_led_available,
     _is_extra_running,
     _is_throttling_on,
     _make_extra_description,
@@ -104,10 +110,12 @@ async def test_binary_sensor_setup_entry(hass, mock_coordinator):
     assert ent_reg.async_get(valid_bin.entity_id) is not None
     assert mock_add_entities.call_count == 1
     entities = mock_add_entities.call_args[0][0]
-    # 3 standard (throttling, msd_enabled, msd_drive) + 2 extras (vnc, ipmi) = 5
-    assert len(entities) == 5
+    # 5 standard (atx_enabled, atx_power_led, throttling, msd_enabled, msd_drive) + 2 extras (vnc, ipmi) = 7
+    assert len(entities) == 7
 
     keys = [e.entity_description.key for e in entities]
+    assert "atx_enabled" in keys
+    assert "atx_power_led" in keys
     assert "throttling" in keys
     assert "msd_enabled" in keys
     assert "msd_drive" in keys
@@ -439,10 +447,10 @@ async def test_binary_sensor_setup_and_cleanup_null_extras(
     mock_add_entities = MagicMock()
     await async_setup_entry(hass, entry, mock_add_entities)
 
-    # Only the 3 standard binary sensors should be registered (no extras crashed setup)
+    # Only the 5 standard binary sensors should be registered (no extras)
     assert mock_add_entities.call_count == 1
     entities = mock_add_entities.call_args[0][0]
-    assert len(entities) == 3
+    assert len(entities) == 5
 
     # Setup with non-dict extra_data item
     entry_bad_extra = MockConfigEntry(
@@ -458,7 +466,7 @@ async def test_binary_sensor_setup_and_cleanup_null_extras(
     await async_setup_entry(hass, entry_bad_extra, mock_add_entities)
     assert mock_add_entities.call_count == 1
     entities = mock_add_entities.call_args[0][0]
-    assert len(entities) == 5
+    assert len(entities) == 7
 
 
 def test_pikvm_binary_sensor_attributes_fn_non_mapping(
@@ -606,3 +614,122 @@ def test_real_kvmd_and_legacy_extras_payloads(mock_coordinator: MagicMock) -> No
 
     mock_coordinator.data = {"extras": {"vnc": {"is_running": False}}}
     assert sensor.is_on is False
+
+
+def test_atx_enabled_sensor_description():
+    """Test ATX enabled binary sensor description is properly defined."""
+    assert ATX_ENABLED_SENSOR_DESCRIPTION.key == "atx_enabled"
+    assert ATX_ENABLED_SENSOR_DESCRIPTION.translation_key == "atx_enabled"
+    assert ATX_ENABLED_SENSOR_DESCRIPTION.entity_category == EntityCategory.DIAGNOSTIC
+    assert ATX_ENABLED_SENSOR_DESCRIPTION.icon is None
+
+
+def test_atx_power_led_sensor_description():
+    """Test ATX power LED binary sensor description is properly defined."""
+    assert ATX_POWER_LED_SENSOR_DESCRIPTION.key == "atx_power_led"
+    assert ATX_POWER_LED_SENSOR_DESCRIPTION.translation_key == "atx_power_led"
+    assert ATX_POWER_LED_SENSOR_DESCRIPTION.entity_category == EntityCategory.DIAGNOSTIC
+    assert ATX_POWER_LED_SENSOR_DESCRIPTION.icon is None
+
+
+@pytest.mark.parametrize(
+    ("atx_data", "expected_enabled"),
+    [
+        ({"enabled": True}, True),
+        ({"enabled": False}, False),
+        ({}, None),
+        (None, None),
+    ],
+)
+def test_is_atx_enabled(atx_data, expected_enabled) -> None:
+    """Test _is_atx_enabled value function."""
+    coordinator = MagicMock()
+    coordinator.data = {"atx": atx_data} if atx_data is not None else {}
+    result = _is_atx_enabled(coordinator.data)
+    assert result == expected_enabled
+
+
+@pytest.mark.parametrize(
+    ("atx_data", "expected_available"),
+    [
+        ({"enabled": True}, True),
+        ({}, True),
+        (None, False),
+    ],
+)
+def test_is_atx_enabled_available(atx_data, expected_available) -> None:
+    """Test _is_atx_enabled_available function."""
+    coordinator = MagicMock()
+    coordinator.data = {"atx": atx_data} if atx_data is not None else None
+    result = _is_atx_enabled_available(coordinator.data)
+    assert result == expected_available
+
+
+@pytest.mark.parametrize(
+    ("atx_data", "expected_power_led"),
+    [
+        ({"leds": {"power": True}}, True),
+        ({"leds": {"power": False}}, False),
+        ({"leds": {}}, None),
+        ({}, None),
+        (None, None),
+    ],
+)
+def test_is_atx_power_led(atx_data, expected_power_led) -> None:
+    """Test _is_atx_power_led value function."""
+    coordinator = MagicMock()
+    coordinator.data = {"atx": atx_data} if atx_data is not None else {}
+    result = _is_atx_power_led(coordinator.data)
+    assert result == expected_power_led
+
+
+@pytest.mark.parametrize(
+    ("atx_data", "expected_available"),
+    [
+        ({"leds": {"power": True}}, True),
+        ({"leds": {}}, True),
+        ({}, False),
+        (None, False),
+    ],
+)
+def test_is_atx_power_led_available(atx_data, expected_available) -> None:
+    """Test _is_atx_power_led_available function."""
+    coordinator = MagicMock()
+    coordinator.data = {"atx": atx_data} if atx_data is not None else None
+    result = _is_atx_power_led_available(coordinator.data)
+    assert result == expected_available
+
+
+def test_atx_enabled_binary_sensor_entity(mock_coordinator: MagicMock) -> None:
+    """Test ATX enabled binary sensor entity creation and state."""
+    mock_coordinator.data = {"atx": {"enabled": True}}
+    sensor = PiKVMBinarySensor(
+        mock_coordinator, "test_uid", ATX_ENABLED_SENSOR_DESCRIPTION
+    )
+    assert sensor.unique_id == "test_uid_atx_enabled"
+    assert sensor.is_on is True
+
+
+def test_atx_power_led_binary_sensor_entity(mock_coordinator: MagicMock) -> None:
+    """Test ATX power LED binary sensor entity creation and state."""
+    mock_coordinator.data = {"atx": {"leds": {"power": True}}}
+    sensor = PiKVMBinarySensor(
+        mock_coordinator, "test_uid", ATX_POWER_LED_SENSOR_DESCRIPTION
+    )
+    assert sensor.unique_id == "test_uid_atx_power_led"
+    assert sensor.is_on is True
+
+
+def test_atx_binary_sensors_unavailable_without_data(mock_coordinator: MagicMock) -> None:
+    """Test ATX binary sensors are unavailable when ATX data is missing."""
+    mock_coordinator.data = {}
+
+    enabled_sensor = PiKVMBinarySensor(
+        mock_coordinator, "test_uid", ATX_ENABLED_SENSOR_DESCRIPTION
+    )
+    led_sensor = PiKVMBinarySensor(
+        mock_coordinator, "test_uid", ATX_POWER_LED_SENSOR_DESCRIPTION
+    )
+
+    assert enabled_sensor.available is False
+    assert led_sensor.available is False

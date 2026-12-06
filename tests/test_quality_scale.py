@@ -167,6 +167,8 @@ def test_icons_json_entity_coverage():
         assert sensor_icons[s].get("default") == expected_icon
 
     expected_binary = {
+        "atx_enabled": {"default": "mdi:power"},
+        "atx_power_led": {"default": "mdi:power-led"},
         "throttling": {
             "default": "mdi:alert",
             "state": {"on": "mdi:alert", "off": "mdi:check-circle"},
@@ -183,9 +185,10 @@ def test_icons_json_entity_coverage():
     for b, config in expected_binary.items():
         assert b in binary_sensor_icons, f"Binary sensor {b} missing from icons.json"
         assert binary_sensor_icons[b].get("default") == config["default"]
-        assert "state" in binary_sensor_icons[b]
-        for state_key, expected_icon in config["state"].items():
-            assert binary_sensor_icons[b]["state"].get(state_key) == expected_icon
+        if "state" in config:
+            assert "state" in binary_sensor_icons[b]
+            for state_key, expected_icon in config["state"].items():
+                assert binary_sensor_icons[b]["state"].get(state_key) == expected_icon
 
     expected_extras = {
         "extra_ipmi": "mdi:network",

@@ -32,6 +32,12 @@
           "off": "mdi:usb"
         }
       },
+      "atx_enabled": {
+        "default": "mdi:power"
+      },
+      "atx_power_led": {
+        "default": "mdi:power-led"
+      },
       "msd_enabled": {
         "default": "mdi:check-circle",
         "state": {

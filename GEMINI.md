@@ -14,7 +14,7 @@ Quality Scale Target: Platinum
 - `custom_components/pikvm/cert_handler.py`: Certificate acquisition and device verification using `pikvm-aio`.
 - `custom_components/pikvm/entity.py`: Base entity class, `PiKVMEntityDescriptionMixin`, and shared stale entity cleanup linking entities to coordinator telemetry and DeviceInfo.
 - `custom_components/pikvm/sensor.py`: Numeric sensor platform with Long-Term Statistics (LTS) support (CPU temp, CPU util, memory util, fan speed, MSD storage).
-- `custom_components/pikvm/binary_sensor.py`: Binary sensor platform for state flags (throttling, MSD enabled/drive, extra services).
+- `custom_components/pikvm/binary_sensor.py`: Binary sensor platform for state flags (ATX enabled, ATX power LED, throttling, MSD enabled/drive, extra services).
 - `custom_components/pikvm/diagnostics.py`: Redacted diagnostic data dumping for config entries and device registry entries.
 - `custom_components/pikvm/utils.py`: Helpers for URL normalization, schema generation, `PiKVMDeviceInfo` coercion, and safe nested data retrieval.
 - `custom_components/pikvm/strings.json` & `translations/en.json`: UI and issue translations.
