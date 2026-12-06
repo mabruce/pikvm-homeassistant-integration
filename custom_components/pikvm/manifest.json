@@ -1,6 +1,6 @@
 {
   "domain": "pikvm",
-  "name": "PiKVM",
+  "name": "PiKVM (Custom)",
   "codeowners": ["@adamoutler", "@gosdev"],
   "config_flow": true,
   "dependencies": [],
@@ -13,7 +13,7 @@
     "pikvm-aio>=0.1.5",
     "pyotp>=2.8.0"
   ],
-  "version": "1.2.2",
+  "version": "1.3.0",
   "zeroconf": [
     "_pikvm._tcp.local."
   ]

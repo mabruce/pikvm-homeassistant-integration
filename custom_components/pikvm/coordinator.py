@@ -222,7 +222,18 @@ class PiKVMDataUpdateCoordinator(DataUpdateCoordinator[PiKVMDeviceInfo]):
         """Fetch data from PiKVM API."""
         try:
             _LOGGER.debug("Fetching PiKVM Info & MSD from %s", self.url)
-            data = await self.client.get_info()
+            # Fetch the raw components and combine them into a single dict
+            # so that all data is available via get_nested_value() through the
+            # PiKVMDeviceInfo raw dict accessor.
+            info_dict = await self.client.get_raw_info()
+            msd_dict = await self.client.get_raw_msd()
+            atx_dict = await self.client.get_raw_atx()
+            combined: dict[str, Any] = {
+                **info_dict,
+                "msd": msd_dict,
+                "atx": atx_dict,
+            }
+            data = PiKVMDeviceInfo.from_dict(combined)
             self._async_check_hardware_health(data)
             return data
         except PiKVMAuthenticationError as auth_err:

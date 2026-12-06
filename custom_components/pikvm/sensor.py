@@ -101,6 +101,32 @@ def _get_msd_storage(data: Any) -> float | None:
     )
 
 
+def _get_atx_enabled(data: Any) -> bool | None:
+    """Return True if PiKVM ATX is enabled."""
+    atx = get_nested_value(data, ["atx"])
+    if not isinstance(atx, Mapping):
+        return None
+    return atx.get("enabled")
+
+
+def _get_atx_enabled_available(data: Any) -> bool:
+    """Return True if ATX data is available."""
+    return isinstance(get_nested_value(data, ["atx"]), Mapping)
+
+
+def _get_atx_power_led(data: Any) -> bool | None:
+    """Return True if PiKVM ATX power LED is enabled."""
+    leds = get_nested_value(data, ["atx", "leds"])
+    if not isinstance(leds, Mapping):
+        return None
+    return leds.get("power")
+
+
+def _get_atx_power_led_available(data: Any) -> bool:
+    """Return True if ATX LEDs data is available."""
+    return isinstance(get_nested_value(data, ["atx", "leds"]), Mapping)
+
+
 def _get_msd_storage_attributes(data: Any) -> dict[str, Any]:
     if not (info := ensure_device_info(data)):
         return {}
@@ -183,12 +209,32 @@ MSD_STORAGE_SENSOR_DESCRIPTION = PiKVMSensorEntityDescription(
     available_fn=lambda data: _get_msd_storage(data) is not None,
 )
 
+ATX_ENABLED_SENSOR_DESCRIPTION = PiKVMSensorEntityDescription(
+    key="atx_enabled",
+    translation_key="atx_enabled",
+    entity_category=EntityCategory.DIAGNOSTIC,
+    icon="mdi:power",
+    value_fn=_get_atx_enabled,
+    available_fn=lambda data: _get_atx_enabled_available(data),
+)
+
+ATX_POWER_LED_SENSOR_DESCRIPTION = PiKVMSensorEntityDescription(
+    key="atx_power_led",
+    translation_key="atx_power_led",
+    entity_category=EntityCategory.DIAGNOSTIC,
+    icon="mdi:power-led",
+    value_fn=_get_atx_power_led,
+    available_fn=lambda data: _get_atx_power_led_available(data),
+)
+
 SENSOR_DESCRIPTIONS: tuple[PiKVMSensorEntityDescription, ...] = (
     CPU_TEMP_SENSOR_DESCRIPTION,
     CPU_UTILIZATION_SENSOR_DESCRIPTION,
     MEMORY_UTILIZATION_SENSOR_DESCRIPTION,
     FAN_SPEED_SENSOR_DESCRIPTION,
     MSD_STORAGE_SENSOR_DESCRIPTION,
+    ATX_ENABLED_SENSOR_DESCRIPTION,
+    ATX_POWER_LED_SENSOR_DESCRIPTION,
 )
 
 

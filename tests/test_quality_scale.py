@@ -27,6 +27,10 @@ from custom_components.pikvm.const import (
     CONF_USERNAME,
     DOMAIN,
 )
+from custom_components.pikvm.button import (
+    BUTTON_DESCRIPTIONS,
+    PARALLEL_UPDATES as BUTTON_PARALLEL_UPDATES,
+)
 from custom_components.pikvm.sensor import (
     PARALLEL_UPDATES as SENSOR_PARALLEL_UPDATES,
 )
@@ -149,6 +153,7 @@ def test_icons_json_entity_coverage():
 
     sensor_icons = icons_data.get("entity", {}).get("sensor", {})
     binary_sensor_icons = icons_data.get("entity", {}).get("binary_sensor", {})
+    button_icons = icons_data.get("entity", {}).get("button", {})
 
     expected_sensors = {
         "cpu_temp": "mdi:thermometer",
@@ -193,11 +198,21 @@ def test_icons_json_entity_coverage():
         assert extra_key in binary_sensor_icons
         assert binary_sensor_icons[extra_key].get("default") == expected_icon
 
+    expected_buttons = {
+        "atx_press_power": "mdi:power",
+        "atx_long_press_power": "mdi:power-off",
+        "atx_press_reset": "mdi:restart",
+    }
+    for button_key, expected_icon in expected_buttons.items():
+        assert button_key in button_icons, f"Button {button_key} missing from icons.json"
+        assert button_icons[button_key].get("default") == expected_icon
+
 
 def test_entity_categories_device_classes_and_parallel_updates():
-    """Verify entity descriptions and PARALLEL_UPDATES across sensor and binary_sensor modules."""
+    """Verify entity descriptions and PARALLEL_UPDATES across all platform modules."""
     assert SENSOR_PARALLEL_UPDATES == 0
     assert BINARY_SENSOR_PARALLEL_UPDATES == 0
+    assert BUTTON_PARALLEL_UPDATES == 0
 
     for desc in SENSOR_DESCRIPTIONS:
         assert desc.key is not None
@@ -211,6 +226,9 @@ def test_entity_categories_device_classes_and_parallel_updates():
         assert desc.key is not None
         if desc.device_class:
             assert isinstance(desc.device_class, BinarySensorDeviceClass)
+
+    for desc in BUTTON_DESCRIPTIONS:
+        assert desc.key is not None
 
 
 def test_config_schema_and_utils_contracts():

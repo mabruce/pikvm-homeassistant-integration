@@ -2,7 +2,16 @@
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration) [![Project Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://github.com/adamoutler/pikvm-homeassistant-integration/graphs/commit-activity)
 
-This is a custom integration for Home Assistant to monitor and control your [PiKVM](https://pikvm.org/) devices. It provides detailed sensor information, allowing you to keep an eye on your device's health and status directly from your Home Assistant dashboard.
+This is a custom integration for Home Assistant to monitor and control your [PiKVM](https://pikvm.org/) devices. It provides detailed sensor information, ATX status monitoring, and server power control buttons, allowing you to keep an eye on your device's health and status directly from your Home Assistant dashboard.
+
+## Fork Differences
+
+This integration is based on the upstream [pikvm-homeassistant-integration](https://github.com/adamoutler/pikvm-homeassistant-integration) project, with the following additions:
+
+- **ATX Sensors**: `atx_enabled` and `atx_power_led` sensors that monitor the ATX power status and LED state
+- **Button Platform**: Three buttons for server control — **Press Power**, **Long Press Power**, and **Press Reset**
+
+These features were removed in the upstream main branch but are essential for remote server management via Home Assistant.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/adamoutler/pikvm-homeassistant-integration/main/.github/screenshot.png" alt="PiKVM Integration Screenshot">
@@ -67,7 +76,34 @@ Once configured, the integration will create a device for your PiKVM with severa
 *   **MSD Enabled**: Shows whether the Mass Storage Device function is currently enabled.
 *   **MSD Drive**: Reports the current status or mode of the Mass Storage Drive.
 *   **MSD Storage**: Shows the available storage space on the Mass Storage Drive.
+*   **ATX Enabled**: Shows whether the ATX power subsystem is enabled.
+*   **ATX Power LED**: Shows the current state of the ATX power LED indicator.
 *   **Extra Sensors**: The integration will also create sensors for any configured "extras" on your PiKVM, such as IPMI, Janus, VNC, or Webterm services, showing their current status.
+
+## Server Control Buttons
+
+This integration adds three button entities for remote server control:
+
+*   **Press Power Button**: Sends a short power button press (like pressing the power button once)
+*   **Long Press Power Button**: Sends a long power button press (like holding the power button for shutdown)
+*   **Press Reset Button**: Sends a reset button press
+
+These buttons allow you to create automations or dashboards that can remotely control your PiKVM-controlled server. For example, you could create a dashboard button that sends a graceful shutdown command.
+
+### Automation Example
+
+```yaml
+automation:
+  - alias: "Graceful Shutdown via Button Press"
+    trigger:
+      - platform: state
+        entity_id: button.pikvm_press_power_button
+        to: "pressed"
+    action:
+      - service: shell_command.graceful_shutdown
+        data:
+          target: "your_server"
+```
 
 ## Supported Devices
 
@@ -127,9 +163,10 @@ automation:
 
 ## Known Limitations
 
-*   **Read-Only Telemetry:** This integration monitors system telemetry and health metrics (CPU, RAM, Fan, MSD status, services). Server power button toggling and KVM console streaming remain accessible via the native PiKVM Web UI.
-*   **Self-Signed Certificates:** PiKVM generates self-signed TLS certificates by default. The integration securely inspects and pins the certificate upon setup.
-*   **IPv6 Zeroconf:** Network auto-discovery filters out non-routable link-local IPv6 addresses to prioritize your local IPv4 network address.
+*   **KVM Console Streaming**: KVM console streaming remains accessible via the native PiKVM Web UI.
+*   **Self-Signed Certificates**: PiKVM generates self-signed TLS certificates by default. The integration securely inspects and pins the certificate upon setup.
+*   **IPv6 Zeroconf**: Network auto-discovery filters out non-routable link-local IPv6 addresses to prioritize your local IPv4 network address.
+*   **Button Press Safety**: Button presses (power, reset) are sent directly to the PiKVM. Ensure your automations have appropriate safeguards to prevent accidental server restarts or shutdowns.
 
 ## Removing the Integration
 
