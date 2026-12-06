@@ -54,6 +54,17 @@
       "extra_webterm": {
         "default": "mdi:console"
       }
+    },
+    "button": {
+      "atx_press_power": {
+        "default": "mdi:power"
+      },
+      "atx_long_press_power": {
+        "default": "mdi:power-off"
+      },
+      "atx_press_reset": {
+        "default": "mdi:restart"
+      }
     }
   }
 }

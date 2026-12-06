@@ -46,7 +46,7 @@ __all__ = [
     "update_listener",
 ]
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
 
 type PiKVMConfigEntry = ConfigEntry[PiKVMDataUpdateCoordinator]
 

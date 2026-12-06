@@ -106,6 +106,23 @@
       },
       "msd_storage": {
         "name": "MSD storage"
+      },
+      "atx_enabled": {
+        "name": "ATX enabled"
+      },
+      "atx_power_led": {
+        "name": "ATX power LED"
+      }
+    },
+    "button": {
+      "atx_press_power": {
+        "name": "Press power button"
+      },
+      "atx_long_press_power": {
+        "name": "Long press power button"
+      },
+      "atx_press_reset": {
+        "name": "Press reset button"
       }
     },
     "binary_sensor": {
